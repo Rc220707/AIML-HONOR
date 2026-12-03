@@ -1,0 +1,151 @@
+
+import pandas as pd
+import os
+
+class EmployeeManagement:
+    def __init__(self):
+        self.filename = "employee_data.csv"
+
+        if os.path.exists(self.filename):
+            self.df = pd.read_csv(self.filename, dtype={"ID": str})
+        else:
+            self.df = pd.DataFrame(
+                columns=["ID", "Name", "Department", "Salary"]
+            )
+
+    def save_data(self):
+        self.df.to_csv(self.filename, index=False)
+
+    def add_employee(self):
+        emp_id = input("Enter Employee ID: ")
+
+        if emp_id in self.df["ID"].astype(str).values:
+            print("Employee ID already exists!")
+            return
+
+        name = input("Enter Name: ")
+        department = input("Enter Department: ")
+
+        try:
+            salary = float(input("Enter Salary: "))
+
+            if salary < 0:
+                print("Salary cannot be negative.")
+                return
+
+            new_employee = pd.DataFrame([{
+                "ID": emp_id,
+                "Name": name,
+                "Department": department,
+                "Salary": salary
+            }])
+
+            self.df = pd.concat(
+                [self.df, new_employee],
+                ignore_index=True
+            )
+
+            self.save_data()
+            print("Employee added successfully!")
+
+        except ValueError:
+            print("Please enter a valid salary.")
+
+    def view_employees(self):
+        if self.df.empty:
+            print("No employee records found.")
+        else:
+            print("\nEmployee Records:")
+            print(self.df.to_string(index=False))
+
+    def search_employee(self):
+        emp_id = input("Enter Employee ID to search: ")
+
+        result = self.df[self.df["ID"].astype(str) == emp_id]
+
+        if result.empty:
+            print("Employee not found.")
+        else:
+            print("\nEmployee Details:")
+            print(result.to_string(index=False))
+
+    def update_employee(self):
+        emp_id = input("Enter Employee ID to update: ")
+
+        index = self.df.index[
+            self.df["ID"].astype(str) == emp_id
+        ]
+
+        if len(index) == 0:
+            print("Employee not found.")
+            return
+
+        name = input("Enter New Name: ")
+        department = input("Enter New Department: ")
+
+        try:
+            salary = float(input("Enter New Salary: "))
+
+            if salary < 0:
+                print("Salary cannot be negative.")
+                return
+
+            self.df.loc[index[0], "Name"] = name
+            self.df.loc[index[0], "Department"] = department
+            self.df.loc[index[0], "Salary"] = salary
+
+            self.save_data()
+            print("Employee updated successfully!")
+
+        except ValueError:
+            print("Please enter a valid salary.")
+
+    def delete_employee(self):
+        emp_id = input("Enter Employee ID to delete: ")
+
+        if emp_id not in self.df["ID"].astype(str).values:
+            print("Employee not found.")
+            return
+
+        self.df = self.df[
+            self.df["ID"].astype(str) != emp_id
+        ].reset_index(drop=True)
+
+        self.save_data()
+        print("Employee deleted successfully!")
+
+
+emp = EmployeeManagement()
+
+while True:
+    print("\n===== EMPLOYEE MANAGEMENT SYSTEM =====")
+    print("1. Add Employee")
+    print("2. View Employees")
+    print("3. Search Employee")
+    print("4. Update Employee")
+    print("5. Delete Employee")
+    print("6. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        emp.add_employee()
+
+    elif choice == "2":
+        emp.view_employees()
+
+    elif choice == "3":
+        emp.search_employee()
+
+    elif choice == "4":
+        emp.update_employee()
+
+    elif choice == "5":
+        emp.delete_employee()
+
+    elif choice == "6":
+        print("Program terminated.")
+        break
+
+    else:
+        print("Invalid choice. Please try again.")
