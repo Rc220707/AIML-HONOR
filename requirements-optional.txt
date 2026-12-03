@@ -1,0 +1,4 @@
+# Optional distributed / deep-learning extensions
+pyspark>=3.5
+torch>=2.1
+tensorflow>=2.15
