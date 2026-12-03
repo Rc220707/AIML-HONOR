@@ -1,0 +1,168 @@
+
+import csv
+import os
+
+class Employee:
+    def __init__(self):
+        self.filename = "employees.csv"
+
+        if not os.path.exists(self.filename):
+            with open(self.filename, "w", newline="") as file:
+                writer = csv.writer(file)
+                writer.writerow(["ID", "Name", "Department", "Salary"])
+
+    def add_employee(self):
+        emp_id = input("Enter Employee ID: ")
+
+        if self.search_employee(emp_id, show=False):
+            print("Employee ID already exists!")
+            return
+
+        name = input("Enter Name: ")
+        department = input("Enter Department: ")
+
+        try:
+            salary = float(input("Enter Salary: "))
+            if salary < 0:
+                print("Salary cannot be negative.")
+                return
+        except ValueError:
+            print("Please enter a valid salary.")
+            return
+
+        with open(self.filename, "a", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow([emp_id, name, department, salary])
+
+        print("Employee added successfully!")
+
+    def view_employees(self):
+        with open(self.filename, "r") as file:
+            reader = csv.reader(file)
+            rows = list(reader)
+
+        if len(rows) <= 1:
+            print("No employee records found.")
+            return
+
+        print("\n--- Employee Details ---")
+        for row in rows:
+            print(" | ".join(row))
+
+    def search_employee(self, emp_id, show=True):
+        with open(self.filename, "r") as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                if row["ID"] == emp_id:
+                    if show:
+                        print("\nEmployee Found:")
+                        print(row)
+                    return True
+
+        if show:
+            print("Employee not found.")
+
+        return False
+
+    def update_employee(self):
+        emp_id = input("Enter Employee ID to update: ")
+        employees = []
+
+        with open(self.filename, "r") as file:
+            reader = csv.DictReader(file)
+            employees = list(reader)
+
+        found = False
+
+        for emp in employees:
+            if emp["ID"] == emp_id:
+                found = True
+                emp["Name"] = input("Enter new Name: ")
+                emp["Department"] = input("Enter new Department: ")
+
+                try:
+                    salary = float(input("Enter new Salary: "))
+                    if salary < 0:
+                        print("Invalid salary.")
+                        return
+                    emp["Salary"] = str(salary)
+                except ValueError:
+                    print("Invalid salary.")
+                    return
+
+        if found:
+            with open(self.filename, "w", newline="") as file:
+                writer = csv.DictWriter(
+                    file,
+                    fieldnames=["ID", "Name", "Department", "Salary"]
+                )
+                writer.writeheader()
+                writer.writerows(employees)
+
+            print("Employee updated successfully!")
+        else:
+            print("Employee not found.")
+
+    def delete_employee(self):
+        emp_id = input("Enter Employee ID to delete: ")
+        employees = []
+
+        with open(self.filename, "r") as file:
+            reader = csv.DictReader(file)
+            employees = list(reader)
+
+        new_employees = [
+            emp for emp in employees if emp["ID"] != emp_id
+        ]
+
+        if len(new_employees) == len(employees):
+            print("Employee not found.")
+            return
+
+        with open(self.filename, "w", newline="") as file:
+            writer = csv.DictWriter(
+                file,
+                fieldnames=["ID", "Name", "Department", "Salary"]
+            )
+            writer.writeheader()
+            writer.writerows(new_employees)
+
+        print("Employee deleted successfully!")
+
+
+emp = Employee()
+
+while True:
+    print("\n===== EMPLOYEE MANAGEMENT SYSTEM =====")
+    print("1. Add Employee")
+    print("2. View Employees")
+    print("3. Search Employee")
+    print("4. Update Employee")
+    print("5. Delete Employee")
+    print("6. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        emp.add_employee()
+
+    elif choice == "2":
+        emp.view_employees()
+
+    elif choice == "3":
+        emp_id = input("Enter Employee ID: ")
+        emp.search_employee(emp_id)
+
+    elif choice == "4":
+        emp.update_employee()
+
+    elif choice == "5":
+        emp.delete_employee()
+
+    elif choice == "6":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice. Please try again.")
