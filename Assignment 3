@@ -1,0 +1,170 @@
+
+import sqlite3
+
+class Employee:
+    def __init__(self):
+        self.conn = sqlite3.connect("employee.db")
+        self.cursor = self.conn.cursor()
+
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS employee (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                department TEXT NOT NULL,
+                salary REAL NOT NULL
+            )
+        """)
+        self.conn.commit()
+
+    def add_employee(self):
+        try:
+            emp_id = int(input("Enter Employee ID: "))
+
+            name = input("Enter Name: ")
+            department = input("Enter Department: ")
+            salary = float(input("Enter Salary: "))
+
+            if salary < 0:
+                print("Salary cannot be negative.")
+                return
+
+            self.cursor.execute("""
+                INSERT INTO employee VALUES (?, ?, ?, ?)
+            """, (emp_id, name, department, salary))
+
+            self.conn.commit()
+            print("Employee added successfully!")
+
+        except sqlite3.IntegrityError:
+            print("Employee ID already exists!")
+
+        except ValueError:
+            print("Please enter valid details.")
+
+    def view_employees(self):
+        self.cursor.execute("SELECT * FROM employee")
+        records = self.cursor.fetchall()
+
+        if not records:
+            print("No employee records found.")
+            return
+
+        print("\nID\tName\tDepartment\tSalary")
+        print("-" * 50)
+
+        for row in records:
+            print(row[0], "\t", row[1], "\t",
+                  row[2], "\t", row[3])
+
+    def search_employee(self):
+        try:
+            emp_id = int(input("Enter Employee ID to search: "))
+
+            self.cursor.execute(
+                "SELECT * FROM employee WHERE id = ?",
+                (emp_id,)
+            )
+
+            record = self.cursor.fetchone()
+
+            if record:
+                print("\nEmployee Found:")
+                print(record)
+            else:
+                print("Employee not found.")
+
+        except ValueError:
+            print("Enter a valid Employee ID.")
+
+    def update_employee(self):
+        try:
+            emp_id = int(input("Enter Employee ID to update: "))
+
+            self.cursor.execute(
+                "SELECT * FROM employee WHERE id = ?",
+                (emp_id,)
+            )
+
+            if not self.cursor.fetchone():
+                print("Employee not found.")
+                return
+
+            name = input("Enter New Name: ")
+            department = input("Enter New Department: ")
+            salary = float(input("Enter New Salary: "))
+
+            if salary < 0:
+                print("Salary cannot be negative.")
+                return
+
+            self.cursor.execute("""
+                UPDATE employee
+                SET name = ?, department = ?, salary = ?
+                WHERE id = ?
+            """, (name, department, salary, emp_id))
+
+            self.conn.commit()
+            print("Employee updated successfully!")
+
+        except ValueError:
+            print("Enter valid details.")
+
+    def delete_employee(self):
+        try:
+            emp_id = int(input("Enter Employee ID to delete: "))
+
+            self.cursor.execute(
+                "DELETE FROM employee WHERE id = ?",
+                (emp_id,)
+            )
+
+            self.conn.commit()
+
+            if self.cursor.rowcount > 0:
+                print("Employee deleted successfully!")
+            else:
+                print("Employee not found.")
+
+        except ValueError:
+            print("Enter a valid Employee ID.")
+
+    def close_connection(self):
+        self.conn.close()
+
+
+emp = Employee()
+
+while True:
+    print("\n===== EMPLOYEE DATABASE MANAGEMENT =====")
+    print("1. Add Employee")
+    print("2. View Employees")
+    print("3. Search Employee")
+    print("4. Update Employee")
+    print("5. Delete Employee")
+    print("6. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        emp.add_employee()
+
+    elif choice == "2":
+        emp.view_employees()
+
+    elif choice == "3":
+        emp.search_employee()
+
+    elif choice == "4":
+        emp.update_employee()
+
+    elif choice == "5":
+        emp.delete_employee()
+
+    elif choice == "6":
+        emp.close_connection()
+        print("Database connection closed.")
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice. Please try again.")
